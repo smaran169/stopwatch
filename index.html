@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A premium, high-precision, interactive stopwatch web application featuring theme customization, lap time analysis, synthesized audio feedback, and keyboard shortcuts.">
+  <title>Aura Stopwatch | Precision Timekeeper</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header with logo and controls -->
+    <header class="app-header">
+      <div class="logo-area">
+        <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <h1>Aura<span>Stopwatch</span></h1>
+      </div>
+      <div class="header-controls">
+        <!-- Audio Feedback Toggle -->
+        <button id="soundToggle" class="icon-btn" aria-label="Toggle Sound Effects" title="Toggle Sound (Click/Tick)">
+          <svg class="icon-sound-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg class="icon-sound-off hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <!-- Dark/Light Theme Toggle -->
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle Theme" title="Toggle Theme (Light/Dark)">
+          <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="app-main">
+      <!-- Left Panel: Stopwatch Visualization and Display -->
+      <section class="display-panel glass-card">
+        <div class="stopwatch-visualizer">
+          <!-- Circular Progress SVG -->
+          <svg class="progress-ring-svg" width="280" height="280">
+            <defs>
+              <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="var(--gradient-start)" />
+                <stop offset="100%" stop-color="var(--gradient-end)" />
+              </linearGradient>
+              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="6" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <!-- Background track -->
+            <circle class="progress-ring-track" cx="140" cy="140" r="125"></circle>
+            <!-- Active progress indicator -->
+            <circle class="progress-ring-indicator" id="progressRing" cx="140" cy="140" r="125"></circle>
+          </svg>
+          
+          <!-- Numeric Timer Display inside Circle -->
+          <div class="timer-display-container">
+            <span class="timer-label" id="timerLabel">READY</span>
+            <div class="timer-digits" id="timerDigits">
+              <span class="digit-group" id="displayHours">00</span><span class="digit-divider">:</span><span class="digit-group" id="displayMinutes">00</span><span class="digit-divider">:</span><span class="digit-group" id="displaySeconds">00</span><span class="ms-divider">.</span><span class="digit-group ms-digits" id="displayMs">000</span>
+            </div>
+            <span class="timer-subtitle" id="timerSubtitle">LAPS: 0</span>
+          </div>
+        </div>
+
+        <!-- Controls Area -->
+        <div class="controls-container">
+          <!-- Lap/Split button -->
+          <button id="lapBtn" class="control-btn secondary-btn" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            <span>Lap</span>
+          </button>
+          
+          <!-- Primary Start/Pause Button -->
+          <button id="startBtn" class="control-btn primary-btn pulse-active">
+            <svg class="icon-play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <svg class="icon-pause hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+            <span id="startBtnText">Start</span>
+          </button>
+
+          <!-- Reset Button -->
+          <button id="resetBtn" class="control-btn secondary-btn" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+            </svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Panel: Lap Times, Statistics, and Export -->
+      <section class="lap-panel glass-card">
+        <div class="lap-header">
+          <h2>Lap History</h2>
+          <div class="lap-actions">
+            <!-- Copy Data -->
+            <button id="copyLapsBtn" class="action-btn" title="Copy Lap Data" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy</span>
+            </button>
+            <!-- Export CSV -->
+            <button id="exportCsvBtn" class="action-btn" title="Export Laps as CSV" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+              </svg>
+              <span>Export</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Laps Summary & Stats -->
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card stat-fastest">
+            <div class="stat-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="var(--green-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Fastest Lap</span>
+              <span class="stat-value" id="fastestLapVal">--:--.--</span>
+            </div>
+          </div>
+
+          <div class="stat-card stat-slowest">
+            <div class="stat-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="var(--red-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline>
+                <polyline points="16 17 22 17 22 11"></polyline>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Slowest Lap</span>
+              <span class="stat-value" id="slowestLapVal">--:--.--</span>
+            </div>
+          </div>
+
+          <div class="stat-card stat-avg">
+            <div class="stat-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="var(--blue-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">Average Lap</span>
+              <span class="stat-value" id="avgLapVal">--:--.--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Laps List Table -->
+        <div class="lap-list-wrapper">
+          <table class="lap-table">
+            <thead>
+              <tr>
+                <th scope="col">Lap</th>
+                <th scope="col">Lap Time</th>
+                <th scope="col">Overall Time</th>
+              </tr>
+            </thead>
+            <tbody id="lapListBody">
+              <tr class="empty-state-row">
+                <td colspan="3" class="empty-state">
+                  <div class="empty-state-container">
+                    <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <p>No laps recorded yet. Start the stopwatch and record laps to view statistics.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer containing Hotkeys info -->
+    <footer class="app-footer">
+      <div class="keyboard-shortcuts">
+        <span class="shortcut-title">Keyboard Shortcuts:</span>
+        <span class="shortcut-tag"><kbd>Space</kbd> Start/Pause</span>
+        <span class="shortcut-tag"><kbd>L</kbd> Lap</span>
+        <span class="shortcut-tag"><kbd>R</kbd> Reset</span>
+      </div>
+      <p class="copyright">&copy; 2026 Aura Precision. Engineered for performance.</p>
+    </footer>
+  </div>
+
+  <!-- Javascript Modules -->
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
